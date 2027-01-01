@@ -134,7 +134,7 @@ a{color:inherit;text-decoration-color:var(--rot);text-underline-offset:3px}
 <main id="antw" hidden></main>
 <main id="plan" hidden></main>
 <p id="sag" role="status"></p><dialog id="gross" aria-label="Datei ansehen"></dialog>
-<script src="supabase.js?57ae09c6"></script><script src="netz.js?79da858c"></script>
+<script src="supabase.js?57ae09c6"></script><script src="netz.js?8a8c9636"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -570,7 +570,7 @@ function planStart(){const u=$('plan');let D=null,SP=0,TT=-1e9;
 // ---------- Im Projekt
 const zeitP=t=>new Date(t).toLocaleString('de-DE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
 // [Schritt, beauftragt am] oder null. Gilt für Kunde und Berater gleich
-const schrittP=p=>{const a=p.auftrag||{},l=(p.fragen||[]).filter(f=>f.von!=='Berater'),N=neub(p.s),pl=p.plan&&p.plan.raus;if(offeneF(p).length)return null;
+const schrittP=p=>{const a=p.auftrag||{},l=(p.fragen||[]).filter(f=>f.von!=='Berater'),N=neub(p.s),pl=p.plan&&p.plan.raus;if(offeneF(p).length||p.dreid||p.modell)return null;
  if(N||pl&&p.plan.zurueck)return N&&!l.length&&!a.modell?null:['modell',a.modell&&a.modell>=(pl||0)?a.modell:0];if(pl)return['plan',0];return l.length?['antworten',a.antworten&&a.n>=l.length?a.antworten:0]:null};
 const bestellt=p=>{const x=schrittP(p);return x&&x[1]&&!/Beim Kunden|Fertig/.test(p.status||'')?x:null};
 const BEST={modell:'3D-Modell beauftragt',antworten:'Grundriss beauftragt'};
@@ -640,6 +640,7 @@ function malP(){const e=$('pl');if(!e)return;strasse();const a=s;const st=p=>neu
  <div class="rf" id="rf_${id}" tabindex="-1">${rueck(p)}</div>
  ${bestellt(p)?(()=>{const[w,am]=bestellt(p),q=(w==='modell'?'Bau das 3D-Modell von ':'Digitalisiere die Pläne von ')+(s.name||'diesem Projekt')+(w==='modell'?'. Der Kunde hat alles bestätigt und beauftragt.':'.');return`<div class="nx"><h3>${BEST[w]}</h3><p>Vom Kunden bestätigt am ${zeitP(am)} Uhr. Schreib jetzt in Claude: „${esc(q)}“</p><button type="button" class="k v" data-ksatz="${esc(q)}">Satz kopieren</button></div>`})():''}<div class="rf">${planTeil(p)}</div>
  ${neuD2(p).length?`<div class="lk"><b>Nach der Freigabe dazugekommen</b><p>${neuD2(p).map(f=>esc(f.name)).join(', ')}. Schreib in Claude: „Ergänze den Grundriss von ${esc(s.name||'diesem Projekt')} mit den neuen Dateien“. Was der Kunde schon geprüft hat, bleibt erhalten.</p></div>`:''}<h4>Pläne und Fotos</h4>${dateien(p)}
+ ${p.modell?`<h4>3D-Haus</h4><div class="reihe"><a class="k v" href="haus3d.html?id=${id}">Ansehen</a><button type="button" class="k" data-drei="${id}">${p.modell.raus?'Für Kunden wieder sperren':'Für Kunden freigeben'}</button></div><p class="dim">${p.modell.raus?'Freigegeben am '+wann(p.modell.raus)+'. Der Kunde findet es in seinem Projekt unter „3D-Haus“.':'Nur du siehst es bisher.'}</p>`:''}
  <h4>Angaben des Kunden</h4><div class="ang">${esc(text())}</div>
  <div class="reihe"><button class="k v" data-auf="${id}"${entwurf(p)?' disabled style="opacity:.45"':''}>Auftrag für Claude kopieren</button><button class="k" data-bea="${id}">Angaben ändern</button><button class="k" data-loe="${id}">Projekt löschen</button></div>${entwurf(p)?'<p class="dim">Den Auftrag kannst du kopieren, sobald alle Pflichtangaben da sind.</p>':''}</div>`:''}</article>`}).join('');s=a}
 const gleich=(a,b)=>{const f=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,k==='umbau'?o.umbau.map(u=>Object.keys(u).sort().map(x=>u[x])):o[k]]));return f(a)===f(b)};
@@ -679,6 +680,7 @@ document.addEventListener('click',async e=>{const zf=e.target.closest('[data-zuf
  else if(d.haus)zeigP(d.haus)
  else if(d.klink){$('lneu').hidden=!$('lneu').hidden;if(!$('lneu').hidden)$('lname').focus()}
  else if(d.lanl){const n=$('lname').value.trim();if(!n){$('lname').focus();return}b.disabled=true;const p=neuP({...leer(),name:n});p.mit_link=true;try{await schreibe(p);if(!PR.some(x=>x.id===p.id))PR.unshift(p);p.neu=p.neu||Date.now();$('lneu').hidden=true;$('lname').value='';zeigP(p.id);meld('Der Link für '+n+' ist fertig. Kopiere unten die Nachricht und schick sie ab.')}catch(x){}b.disabled=false}
+ else if(d.drei){const p=P(d.drei),m={...p.modell};if(m.raus)delete m.raus;else m.raus=Date.now();p.modell=m;malP();schreibe(p).catch(()=>{})}
  else if(d.amail)anfrageMail(P(d.amail))
  else if(d.lkop){const p=P(d.lkop);kopiere(einladung(p),b);if(neuAnf(p)){p.anfrage={...p.anfrage,gesendet:Date.now()};schreibe(p).catch(()=>{})}}
  else if(d.lnur)kopiere(pLink(P(d.lnur)),b)
@@ -734,7 +736,7 @@ if(document.fullscreenEnabled){$('voll').hidden=false;$('voll').onclick=()=>{(do
 let angemeldet=false;
 const HAUSLOGO='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 18L20 5l15 13v18H5z" fill="var(--wand)"/><path d="M9 25h10v11H9z" fill="var(--rot)"/><path d="M2 20L20 4l18 16M5 17v19h30V17M5 24.5h30M19 24.5V36" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 function knav(){if($('antw').hidden)$('antw').textContent='';const da=kd&&pj&&$('ueber').hidden,r=(k,t,an,z)=>`<button type="button" data-nav="${k}"${an?' aria-current="page"':''}>${t}${z?`<span>${z}</span>`:''}</button>`,w=!$('antw').hidden?(document.querySelector('.wieder')?'s':'f'):!$('plan').hidden?'p':'a';
- $('knav').innerHTML=da?'<a class="weit" href="./?start" data-heim="1">Startseite</a>'+r('s','Übersicht',w==='s')+r('a','Angaben',w==='a')+(pj.fragen.length?r('f','Rückfragen',w==='f',offenK()):'')+(pj.plan?r('p','Grundriss',w==='p',pj.plan.zurueck?0:'neu'):''):eigen?`<a class="weit" href="./?start" data-heim="1">Startseite</a><button type="button" data-zurp="1"${$('ueber').hidden?'':' aria-current="page"'}>Projekte</button>`:'';
+ $('knav').innerHTML=da?'<a class="weit" href="./?start" data-heim="1">Startseite</a>'+r('s','Übersicht',w==='s')+r('a','Angaben',w==='a')+(pj.fragen.length?r('f','Rückfragen',w==='f',offenK()):'')+(pj.plan?r('p','Grundriss',w==='p',pj.plan.zurueck?0:'neu'):'')+(pj.dreid?`<a href="haus3d.html#p=${kd.t}" data-heim="1">3D-Haus</a>`:''):eigen?`<a class="weit" href="./?start" data-heim="1">Startseite</a><button type="button" data-zurp="1"${$('ueber').hidden?'':' aria-current="page"'}>Projekte</button>`:'';
  const a=$('knav').querySelector('[aria-current]');if(a)$('knav').scrollLeft=a.offsetLeft-$('knav').offsetLeft-60;
  $('konto').innerHTML=eigen?'<button type="button" data-ab="1">Abmelden</button>':angemeldet?'<a href="./">Meine Projekte</a>':'<a href="./?start=anmelden" data-anm="1" data-heim="1">Für Berater</a>'}
 // erst speichern, dann die Seite wechseln
@@ -791,7 +793,7 @@ const anfrageMail=p=>{const u='mailto:'+encodeURIComponent(p.anfrage.mail).repla
 // ---------- Projektstraße in der Übersicht: jedes Projekt ein Haus in seiner Lieblingsfarbe
 let strAlt='';
 // Was im Projekt auf den Berater wartet: [Anzahl, Text]. Lücken in den Kundenangaben zählen nicht dazu
-const offenes=p=>{const r=offeneF(p).length,d=neuD2(p).length,b=bestellt(p);return[neuAnf(p)&&[1,'Neue Anfrage, Link verschicken'],r&&[r,r>1?r+' Rückfragen offen':'1 Rückfrage offen'],d&&[d,d>1?d+' neue Dateien':'1 neue Datei'],b&&[1,BEST[b[0]]],p.plan&&!p.plan.raus&&!r&&!neub(p.s)&&[1,'Grundriss freigeben'],p.abgeschickt&&p.status==='Neu'&&!b&&[1,'Neu abgeschickt']].filter(Boolean)};
+const offenes=p=>{const r=offeneF(p).length,d=neuD2(p).length,b=bestellt(p);return[neuAnf(p)&&[1,'Neue Anfrage, Link verschicken'],r&&[r,r>1?r+' Rückfragen offen':'1 Rückfrage offen'],d&&[d,d>1?d+' neue Dateien':'1 neue Datei'],b&&[1,BEST[b[0]]],p.plan&&!p.plan.raus&&!r&&!neub(p.s)&&[1,'Grundriss freigeben'],p.abgeschickt&&p.status==='Neu'&&!b&&[1,'Neu abgeschickt'],p.modell&&!p.modell.raus&&[1,'3D-Haus ansehen und freigeben']].filter(Boolean)};
 function strasse(){const e=$('strasse');if(!e)return;const B='-128 -560 664 740',boden='<path class="erde" d="M-9000 2V3000H9000V2z"/>',st=p=>neuAnf(p)?'Neue Anfrage':zu(p)?'Nicht geöffnet':neuD2(p).length?'Neue Dateien':offeneF(p).length&&p.fraus?'Rückfragen offen':bestellt(p)?BEST[bestellt(p)[0]]:entwurf(p)?'In Arbeit':p.abgeschickt&&p.status==='Neu'?'Abgeschickt':p.status;
  const h=PR.slice(0,24).map(p=>`<button type="button" data-haus="${esc(p.id)}"${zu(p)&&!farbHex(p.s.farbe)?' class="zu"':''} style="${farbStil(p.s.farbe)}"${(l=>l.length?` title="${esc(l.map(x=>x[1]).join('\n'))}"`:'')(offenes(p))}>${(l=>{const n=l.reduce((a,x)=>a+x[0],0);return n?`<em class="zahlp" aria-label="${n} offen: ${esc(l.map(x=>x[1]).join(', '))}.">${n>99?'99+':n}</em>`:''})(offenes(p))}<span>${esc(p.s.name||'Ohne Namen')}<i>${st(p)}</i></span>${hausVon(p.s,{id:'h'+p.id.slice(0,8),box:B,erde:1,eben:1,tief:false,hang:'',anbauWeg:1,marken:[],breit:true})}</button>`).join('')+`<button type="button" class="plus" data-klink="1"><span>Neues Projekt<i>Link für Kunden</i></span><svg viewBox="${B}" aria-hidden="true">${boden}<path d="M14 0V-224H366V0M-24 -218L190 -410L404 -218"/></svg></button>`;
  if(h!==strAlt||!e.firstChild){strAlt=h;const x=e.scrollLeft;e.innerHTML=h;e.scrollLeft=x}
@@ -821,7 +823,7 @@ async function berater(){tafel('<p class="dim">Projekte werden geladen.</p>');co
 async function kunde(t){tafel('<p class="dim">Dein Projekt wird geladen.</p>');let a;try{a=ja(await SB.rpc('haus_oeffnen',{t}))}catch(e){return tafel('<h2>Keine Verbindung</h2><p>Dein Projekt ist gerade nicht erreichbar. Prüfe dein Internet und lade die Seite neu.</p>')}
  if(!a)return tafel('<h2>Dieser Link ist nicht gültig</h2><p>Vielleicht fehlt ein Stück. Öffne ihn direkt aus der Nachricht oder frag nach einem neuen Link.</p>');
  kd={t};db=kundenDb(t,sag);assets={upload:async(f,id)=>{const r=await hochladen(f,id);await db.rpc('haus_datei',{datei:r.id,name:f.name.slice(0,120)});return r},delete:id=>db.rpc('haus_datei',{datei:id,name:'',weg:true})};
- pj={id:a.id,s:pruef(a.s),nr:+a.nr||0,dateien:a.dateien||[],fragen:prf(a.fragen),plan:a.plan||undefined,abgeschickt:a.abgeschickt,auftrag:a.auftrag||{}};pid=pj.id;s=pj.s;nr=pj.nr;PR=[pj];dbDa=true;new MutationObserver(()=>bilder()).observe(document.body,{childList:true,subtree:true});
+ pj={id:a.id,s:pruef(a.s),nr:+a.nr||0,dateien:a.dateien||[],fragen:prf(a.fragen),plan:a.plan||undefined,dreid:!!a.dreid,abgeschickt:a.abgeschickt,auftrag:a.auftrag||{}};pid=pj.id;s=pj.s;nr=pj.nr;PR=[pj];dbDa=true;new MutationObserver(()=>bilder()).observe(document.body,{childList:true,subtree:true});
  $('ueber').hidden=true;$('app').hidden=false;zeig(1);if(offenK())fragenSicht();else if(pj.plan&&!pj.plan.zurueck)planSicht();else if(a.s.start&&a.s.weit)danke('da');knav();try{SB.auth.getSession().then(({data})=>{if(!data.session)localStorage.setItem(LINKK,JSON.stringify({t,n:String(s.name||'').slice(0,80),f:s.farbe||''}))}).catch(()=>{})}catch(e){}SB.rpc('haus_geraet',{t,art:geraeteArt()}).then(()=>{},()=>{});
  addEventListener('visibilitychange',()=>{if(document.hidden&&warte){clearTimeout(warte);warte=null;schreibe(pj).catch(()=>{})}})}
 $('app').hidden=true;

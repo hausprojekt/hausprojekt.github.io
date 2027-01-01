@@ -173,3 +173,14 @@ create or replace function public.haus_sicht(p public.haus_projekte) returns jso
   select jsonb_build_object('id', p.id, 's', p.s, 'nr', p.nr, 'dateien', p.dateien, 'abgeschickt', p.abgeschickt, 'auftrag', p.auftrag,
     'fragen', case when p.fraus is null then '[]'::jsonb else coalesce((select jsonb_agg(f order by o) from jsonb_array_elements(p.fragen) with ordinality x(f, o) where coalesce(f ->> 'von', '') <> 'Berater'), '[]'::jsonb) end,
     'plan', case when p.plan ? 'raus' then p.plan end) $$;
+
+-- 3D-Haus: Zusatzangaben zum Grundriss, für den Kunden erst nach der Freigabe sichtbar
+alter table public.haus_projekte add column if not exists modell jsonb;
+create or replace function public.haus_sicht(p public.haus_projekte) returns jsonb language sql immutable set search_path = '' as $$
+  select jsonb_build_object('id', p.id, 's', p.s, 'nr', p.nr, 'dateien', p.dateien, 'abgeschickt', p.abgeschickt, 'auftrag', p.auftrag, 'dreid', coalesce(p.modell ? 'raus', false),
+    'fragen', case when p.fraus is null then '[]'::jsonb else coalesce((select jsonb_agg(f order by o) from jsonb_array_elements(p.fragen) with ordinality x(f, o) where coalesce(f ->> 'von', '') <> 'Berater'), '[]'::jsonb) end,
+    'plan', case when p.plan ? 'raus' then p.plan end) $$;
+create or replace function public.haus_modell(t text) returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('name', p.s ->> 'name', 'farbe', p.s ->> 'farbe', 'plan', p.plan ->> 'd', 'modell', p.modell) from public.haus_projekte p where p.token = t and p.modell ? 'raus' $$;
+revoke all on function public.haus_modell(text) from public, anon, authenticated;
+grant execute on function public.haus_modell(text) to anon, authenticated;

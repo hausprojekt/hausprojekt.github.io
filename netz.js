@@ -3,7 +3,7 @@ const SB = supabase.createClient('https://hpvopqdzngyjaalvtudz.supabase.co', 'sb
 const URLS = {}; // Adressen zum Ansehen der Dateien, laufen nach einer Stunde ab
 const ja = ({ data, error }) => { if (error) throw error; return data; };
 const ms = t => t ? Date.parse(t) : 0;
-const SPALTEN = ['s', 'nr', 'status', 'notiz', 'dateien', 'fragen', 'fraus', 'plan', 'anfrage'];
+const SPALTEN = ['s', 'nr', 'status', 'notiz', 'dateien', 'fragen', 'fraus', 'plan', 'anfrage', 'modell'];
 
 // Große Fotos vor dem Hochladen verkleinern, Pläne bleiben gut lesbar
 async function kleiner(f) {
