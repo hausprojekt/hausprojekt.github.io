@@ -39,6 +39,23 @@ begin
   return public.haus_sicht(p);
 end $$;
 
+-- Nachgereichte Etagen: plan.zus = {"O":"dgA"} nennt je Etage eine Außenwand, die nur die neue Fassung hat.
+-- Speichert der Kunde noch eine alte Fassung, bleibt die neue Etage stehen, alle anderen Etagen kommen von ihm.
+create or replace function public.haus_plan_mischen(alt jsonb, neu text) returns text language plpgsql immutable set search_path = '' as $$
+declare z record; n jsonb; e jsonb; r text := 'KEOPD';
+begin
+  if not (alt ? 'zus') then return neu; end if;
+  begin n := neu::jsonb; exception when others then return alt ->> 'd'; end;
+  if jsonb_typeof(n) is distinct from 'array' then return alt ->> 'd'; end if;
+  for z in select key, value from jsonb_each_text(alt -> 'zus') loop
+    if not exists (select 1 from jsonb_array_elements(n) f, jsonb_array_elements(case when jsonb_typeof(f -> 'w') = 'array' then f -> 'w' else '[]'::jsonb end) w where f ->> 'c' = z.key and w ->> 0 = z.value) then
+      select f into e from jsonb_array_elements((alt ->> 'd')::jsonb) f where f ->> 'c' = z.key limit 1;
+      if e is not null then n := coalesce((select jsonb_agg(f) from jsonb_array_elements(n) f where f ->> 'c' <> z.key), '[]'::jsonb) || jsonb_build_array(e); end if;
+    end if;
+  end loop;
+  return (select jsonb_agg(f order by strpos(r, f ->> 'c')) from jsonb_array_elements(n) f)::text;
+end $$;
+revoke all on function public.haus_plan_mischen(jsonb, text) from public, anon, authenticated;
 create or replace function public.haus_speichern(t text, daten jsonb) returns boolean language plpgsql security definer set search_path = '' as $$
 declare p public.haus_projekte;
 begin
@@ -53,7 +70,7 @@ begin
       into p.fragen from jsonb_array_elements(p.fragen) with ordinality x(f, o);
   end if;
   if p.plan ? 'raus' and jsonb_typeof(daten -> 'plan_d') = 'string' then
-    p.plan := p.plan || jsonb_build_object('d', daten ->> 'plan_d', 'm', coalesce(daten -> 'plan_m', '{}'::jsonb));
+    p.plan := p.plan || jsonb_build_object('d', public.haus_plan_mischen(p.plan, daten ->> 'plan_d'), 'm', coalesce(daten -> 'plan_m', '{}'::jsonb));
   end if;
   if jsonb_typeof(daten -> 'arten') = 'object' then
     select coalesce(jsonb_agg(case when daten -> 'arten' ? (f ->> 'id') then f || jsonb_build_object('art', left(daten -> 'arten' ->> (f ->> 'id'), 20)) else f end order by o), '[]'::jsonb)
@@ -73,7 +90,7 @@ begin
       dateien = coalesce((select jsonb_agg(f order by o) from jsonb_array_elements(dateien) with ordinality x(f, o) where f ->> 'id' <> datei), '[]'::jsonb)
       where id = p.id and exists (select 1 from jsonb_array_elements(dateien) f where f ->> 'id' = datei);
   elsif jsonb_array_length(p.dateien) < 120 then
-    update public.haus_projekte set zuletzt = now(), dateien = dateien || jsonb_build_object('id', left(datei, 120), 'name', left(name, 120), 'art', '', 'von', 'Kunde') where id = p.id;
+    update public.haus_projekte set zuletzt = now(), dateien = dateien || jsonb_build_object('id', left(datei, 120), 'name', left(name, 120), 'art', '', 'von', 'Kunde', 'zeit', (extract(epoch from now()) * 1000)::bigint) where id = p.id;
   else raise exception 'Zu viele Dateien'; end if;
   return true;
 end $$;
