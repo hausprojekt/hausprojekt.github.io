@@ -100,3 +100,14 @@ create policy haus_berater_dateien on storage.objects for all to authenticated
 
 revoke all on function public.haus_sicht(public.haus_projekte), public.haus_oeffnen(text), public.haus_speichern(text, jsonb), public.haus_datei(text, text, text, boolean), public.haus_fertig(text, text), public.haus_ist_berater(), public.haus_upload_ok(text) from public, anon, authenticated;
 grant execute on function public.haus_oeffnen(text), public.haus_speichern(text, jsonb), public.haus_datei(text, text, text, boolean), public.haus_fertig(text, text), public.haus_ist_berater(), public.haus_upload_ok(text) to anon, authenticated;
+
+-- Womit der Link benutzt wurde: nur Handy, Tablet oder Computer, jeweils mit dem letzten Zeitpunkt
+alter table public.haus_projekte add column if not exists geraete jsonb not null default '{}';
+create or replace function public.haus_geraet(t text, art text) returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if art not in ('handy', 'tablet', 'computer') or public.haus_ist_berater() then return false; end if;
+  update public.haus_projekte set geraete = geraete || jsonb_build_object(art, (extract(epoch from now()) * 1000)::bigint) where token = t;
+  return found;
+end $$;
+revoke all on function public.haus_geraet(text, text) from public, anon, authenticated;
+grant execute on function public.haus_geraet(text, text) to anon, authenticated;

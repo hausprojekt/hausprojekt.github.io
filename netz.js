@@ -29,7 +29,7 @@ function beraterDb() {
     if (!hoeren || offen) return; const n = ++lauf, rows = ja(await SB.from('haus_projekte').select('*')); if (offen || n !== lauf) return;
     SRV.clear(); for (const r of rows) SRV.set(r.id, r);
     for (const r of rows) if (r.muell.length) { SB.storage.from('haus').remove(r.muell).then(({ error }) => { if (!error) return SB.from('haus_projekte').update({ muell: [] }).eq('id', r.id).then(() => {}); }); }
-    hoeren({ docs: rows.map(r => ({ id: r.id, data: () => ({ ...Object.fromEntries(SPALTEN.map(k => [k, r[k]])), plan: r.plan || undefined, token: r.token, mit_link: r.mit_link, link: '', neu: ms(r.erstellt), geoeffnet: ms(r.geoeffnet), zuletzt: ms(r.zuletzt), abgeschickt: ms(r.abgeschickt) }) })) });
+    hoeren({ docs: rows.map(r => ({ id: r.id, data: () => ({ ...Object.fromEntries(SPALTEN.map(k => [k, r[k]])), plan: r.plan || undefined, token: r.token, mit_link: r.mit_link, link: '', neu: ms(r.erstellt), geoeffnet: ms(r.geoeffnet), zuletzt: ms(r.zuletzt), abgeschickt: ms(r.abgeschickt), geraete: r.geraete || {} }) })) });
   };
   // Stand, wie ihn die Übersicht zuletzt bekommen hat. Nur eigene Änderungen daran werden geschrieben.
   const basis = (id, d) => BASIS.set(id, Object.fromEntries(SPALTEN.map(k => [k, ordne(d[k] === undefined ? null : d[k])])));
@@ -67,4 +67,11 @@ function kundenDb(token, sag) {
     try { await rpc('haus_speichern', { daten }); sag('Gespeichert'); } catch (e) { sag('Keine Verbindung. Es wird gleich noch einmal versucht.', 1); wieder = setTimeout(() => db.doc().set(d).catch(() => {}), 5000); throw e; }
   } }) };
   return db;
+}
+
+// Womit geöffnet: nur die Art des Geräts, kein Modell. iPads geben sich als Mac aus, haben aber einen Touchscreen
+function geraeteArt() {
+  const u = navigator.userAgent, t = navigator.maxTouchPoints > 0;
+  if (/iPad|Tablet/i.test(u) || (/Macintosh/.test(u) && t) || (/Android/i.test(u) && !/Mobile/i.test(u))) return 'tablet';
+  return /iPhone|iPod|Android|Mobile/i.test(u) ? 'handy' : 'computer';
 }
