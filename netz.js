@@ -43,7 +43,7 @@ function beraterDb() {
         const b = BASIS.get(id) || {}, u = {}; for (const k of SPALTEN) if (ordne(neu[k]) !== (b[k] === undefined ? ordne(alt[k]) : b[k])) u[k] = neu[k]; if (!Object.keys(u).length) return;
         const r = ja(await SB.from('haus_projekte').update(u).eq('id', id).select().maybeSingle()); if (!r) throw Error('Das Projekt gibt es nicht mehr.'); SRV.set(id, r); for (const k in u) b[k] = ordne(u[k]); BASIS.set(id, b);
       } finally { offen--; } },
-      async delete() { offen++; try { const r = SRV.get(id); ja(await SB.from('haus_projekte').delete().eq('id', id)); SRV.delete(id); const l = r ? [...r.dateien.map(f => f.id), ...r.muell] : []; if (l.length) await SB.storage.from('haus').remove(l); } finally { offen--; } }
+      async delete() { offen++; try { const r = SRV.get(id); ja(await SB.from('haus_projekte').delete().eq('id', id)); SRV.delete(id); const l = r ? [...r.dateien.map(f => f.id), ...r.muell, ...(r.modell && r.modell.ort && r.modell.ort.luft || [])] : []; if (l.length) await SB.storage.from('haus').remove(l); } finally { offen--; } }
     }; }
   };
 }
