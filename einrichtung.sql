@@ -111,3 +111,25 @@ begin
 end $$;
 revoke all on function public.haus_geraet(text, text) from public, anon, authenticated;
 grant execute on function public.haus_geraet(text, text) to anon, authenticated;
+
+-- Anfrage von der Startseite: legt ein Projekt an, den Link verschickt danach der Berater
+alter table public.haus_projekte add column if not exists anfrage jsonb;
+create or replace function public.haus_anfragen(daten jsonb) returns boolean language plpgsql security definer set search_path = '' as $$
+declare n text := btrim(coalesce(daten ->> 'name', '')); m text := lower(btrim(coalesce(daten ->> 'mail', ''))); neu boolean := coalesce(daten ->> 'start', '') = 'neu'; z jsonb;
+begin
+  if jsonb_typeof(daten) is distinct from 'object' or pg_column_size(daten) > 8000 then raise exception 'Zu viele Daten'; end if;
+  if coalesce(daten ->> 'web', '') <> '' then return true; end if;
+  if length(n) < 2 or length(n) > 200 then raise exception 'Name fehlt'; end if;
+  if length(m) > 200 or m !~ '^[^@[:space:]<>",;?&]+@[^@[:space:]<>",;?&]+\.[a-z]{2,}$' then raise exception 'E-Mail stimmt nicht'; end if;
+  if (select count(*) from public.haus_projekte where anfrage is not null and erstellt > now() - interval '1 day') >= 30
+    or (select count(*) from public.haus_projekte where anfrage ->> 'mail' = m and erstellt > now() - interval '1 day') >= 3 then raise exception 'Zu oft angefragt'; end if;
+  select coalesce(jsonb_agg(distinct v), '[]'::jsonb) into z from jsonb_array_elements_text(case when jsonb_typeof(daten -> 'ziel') = 'array' then daten -> 'ziel' else '[]'::jsonb end) v
+    where v in ('bad', 'kueche', 'einr', 'energie') or (not neu and v in ('umbau', 'anbau')) or (neu and v = 'haus');
+  insert into public.haus_projekte (mit_link, s, anfrage) values (true,
+    jsonb_strip_nulls(jsonb_build_object('v', 1, 'umbau', '[]'::jsonb, 'name', n, 'kontakt', m, 'start', case when neu then 'neu' else 'best' end,
+      'ziel', case when jsonb_array_length(z) > 0 then z end, 'plz', nullif(left(btrim(daten ->> 'plz'), 5), ''), 'ort', nullif(left(btrim(daten ->> 'ort'), 80), ''), 'farbe', nullif(left(daten ->> 'farbe', 10), ''))),
+    jsonb_build_object('mail', m, 'text', left(coalesce(daten ->> 'text', ''), 1000)));
+  return true;
+end $$;
+revoke all on function public.haus_anfragen(jsonb) from public, anon, authenticated;
+grant execute on function public.haus_anfragen(jsonb) to anon, authenticated;
