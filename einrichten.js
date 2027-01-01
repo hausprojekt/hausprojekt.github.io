@@ -101,6 +101,8 @@ let schluck=false,zb=0;const zeigerBild=e=>{const c=I.rend.domElement;if(perform
 // Mehrere Dinge auf einmal: wahl={t:'v',l:['g:Pflanze','m:Möbel']}. Strg nimmt dazu oder wieder heraus
 const strg=e=>!!(e.ctrlKey||e.metaKey);function mehrfach(z,dazu){const k=z.t+':'+z.id,alt=!dazu||!wahl?[]:wahl.t==='v'?wahl.l:wahl.t==='m'?['m:'+wahl.id]:[],l=alt.includes(k)?alt.filter(x=>x!==k):[...alt,k];wahl=!l.length?null:l.length===1&&l[0][0]==='m'?{t:'m',id:l[0].slice(2)}:{t:'v',l,id:l.join()};leise=false;alles()}
 const haken={
+ // Mit aktivem Werkzeug arbeitet links, deshalb dreht dann rechts die Ansicht
+ werkzeug:()=>!!U.W.art,
  ab(e){if(e.button>0)return false;U.menueZu();if(zug&&zug.haengt){const z=zug;zug=null;schluck=true;if(!e.target||e.target===I.rend.domElement)fuehrZu(z,e);ablegen(z);return true}
   // zweiter Finger: zoomen statt schieben
   if(e.pointerType==='touch'&&!e.isPrimary){if(zug&&zug.geschoben)return true;zug=null;U.abbruch();return false}
