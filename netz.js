@@ -29,7 +29,7 @@ function beraterDb() {
     if (!hoeren || offen) return; const n = ++lauf, rows = ja(await SB.from('haus_projekte').select('*')); if (offen || n !== lauf) return;
     SRV.clear(); for (const r of rows) SRV.set(r.id, r);
     for (const r of rows) if (r.muell.length) { SB.storage.from('haus').remove(r.muell).then(({ error }) => { if (!error) return SB.from('haus_projekte').update({ muell: [] }).eq('id', r.id).then(() => {}); }); }
-    hoeren({ docs: rows.map(r => ({ id: r.id, data: () => ({ ...Object.fromEntries(SPALTEN.map(k => [k, r[k]])), plan: r.plan || undefined, token: r.token, mit_link: r.mit_link, link: '', neu: ms(r.erstellt), geoeffnet: ms(r.geoeffnet), zuletzt: ms(r.zuletzt), abgeschickt: ms(r.abgeschickt), geraete: r.geraete || {} }) })) });
+    hoeren({ docs: rows.map(r => ({ id: r.id, data: () => ({ ...Object.fromEntries(SPALTEN.map(k => [k, r[k]])), plan: r.plan || undefined, token: r.token, mit_link: r.mit_link, link: '', neu: ms(r.erstellt), geoeffnet: ms(r.geoeffnet), zuletzt: ms(r.zuletzt), abgeschickt: ms(r.abgeschickt), geraete: r.geraete || {}, auftrag: r.auftrag || {} }) })) });
   };
   // Stand, wie ihn die Übersicht zuletzt bekommen hat. Nur eigene Änderungen daran werden geschrieben.
   const basis = (id, d) => BASIS.set(id, Object.fromEntries(SPALTEN.map(k => [k, ordne(d[k] === undefined ? null : d[k])])));

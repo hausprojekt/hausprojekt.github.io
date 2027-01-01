@@ -150,3 +150,26 @@ begin
 end $$;
 revoke all on function public.haus_anfragen(jsonb) from public, anon, authenticated;
 grant execute on function public.haus_anfragen(jsonb) to anon, authenticated;
+
+-- Bestätigung durch den Kunden: {antworten:ms, n:Anzahl Fragen, modell:ms}
+alter table public.haus_projekte add column if not exists auftrag jsonb not null default '{}';
+create or replace function public.haus_fertig(t text, was text) returns boolean language plpgsql security definer set search_path = '' as $$
+declare p public.haus_projekte; j bigint := (extract(epoch from now()) * 1000)::bigint; l jsonb;
+begin
+  select * into p from public.haus_projekte where token = t for update;
+  if p.id is null then return false; end if;
+  if was = 'plan' then
+    if not coalesce(p.plan ? 'raus', false) then return false; end if;
+    update public.haus_projekte set zuletzt = now(), plan = plan || jsonb_build_object('zurueck', j) where id = p.id;
+  elsif was in ('antworten', 'modell') then
+    select coalesce(jsonb_agg(f), '[]'::jsonb) into l from jsonb_array_elements(p.fragen) f where coalesce(f ->> 'von', '') <> 'Berater';
+    if p.fraus is not null and exists (select 1 from jsonb_array_elements(l) f where btrim(coalesce(f ->> 'a', '')) = '') then raise exception 'Es sind noch Rückfragen offen'; end if;
+    if was = 'modell' and coalesce(p.s ->> 'start', '') <> 'neu' and coalesce((p.plan ->> 'zurueck')::bigint, 0) = 0 then raise exception 'Der Grundriss ist noch nicht geprüft'; end if;
+    update public.haus_projekte set zuletzt = now(), auftrag = auftrag || jsonb_build_object(was, j, 'n', jsonb_array_length(l)) where id = p.id;
+  else update public.haus_projekte set zuletzt = now(), abgeschickt = now() where id = p.id; end if;
+  return true;
+end $$;
+create or replace function public.haus_sicht(p public.haus_projekte) returns jsonb language sql immutable set search_path = '' as $$
+  select jsonb_build_object('id', p.id, 's', p.s, 'nr', p.nr, 'dateien', p.dateien, 'abgeschickt', p.abgeschickt, 'auftrag', p.auftrag,
+    'fragen', case when p.fraus is null then '[]'::jsonb else coalesce((select jsonb_agg(f order by o) from jsonb_array_elements(p.fragen) with ordinality x(f, o) where coalesce(f ->> 'von', '') <> 'Berater'), '[]'::jsonb) end,
+    'plan', case when p.plan ? 'raus' then p.plan end) $$;
