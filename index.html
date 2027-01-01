@@ -63,9 +63,9 @@ input[type=text],input[type=password],input[type=number],textarea,select{width:1
 .lpr{display:flex;align-items:center;gap:24px;min-height:46px;width:100%}.lpm{display:flex;gap:8px;flex:0 1 260px}.lpm button{flex:1;height:44px;border:0;background:none;padding:0;display:flex;align-items:center}.lpm button::before{content:none}.lpm button{--r:color-mix(in oklab,var(--fi) 28%,transparent)}.lpm i{display:block;width:100%;height:6px;border-radius:3px;background:linear-gradient(var(--fi),var(--fi)) 0/0 100% no-repeat var(--r)}.lpm button:hover i{height:9px}.lpm [aria-current] i{background-size:100% 100%}
 .lpd{position:absolute;right:clamp(12px,2.2vw,28px);bottom:12px;z-index:2;font-size:14px;opacity:.85;text-decoration-color:currentColor}
 .lph{position:relative;align-self:end;height:var(--hh)}.lph svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-[data-sp]{cursor:pointer}[data-sp]:hover{fill:#ffffff55}
+[data-sp]{cursor:pointer}@media(hover:hover){[data-sp]:hover{fill:color-mix(in oklab,var(--feld) 65%,#fff);mix-blend-mode:multiply;stroke:var(--fi);stroke-width:4;stroke-linejoin:round}}
 #login,#anfd{border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:24px;width:min(92vw,420px)}#login::backdrop,#anfd::backdrop{background:#000a}#login .reihe,#anfd .reihe{justify-content:space-between;margin-bottom:0}
-@media(max-width:820px){.lp{display:flex;flex-direction:column}.lpt{display:contents}.lpt>*{position:relative;z-index:2}.lpt .lpz{height:auto}.lps p{min-height:4.1em}.lpd{position:relative;order:7;right:auto;bottom:auto;margin:0 0 18px}.lpt h1{font-size:clamp(36px,10.5vw,54px);margin-top:6px;order:1}.lpt>p{order:2;margin:10px 0 0;font-size:17px}.lph{order:3;align-self:stretch;height:46svh;margin:0 -10px}.lpw{order:4;margin-top:16px}.lpw button{padding:8px 13px}.lpf{order:5;margin-top:12px}.lpz{order:6;margin:16px 0 10px}}
+@media(max-width:960px){.lp{display:flex;flex-direction:column}.lpt{display:contents}.lpt>*{position:relative;z-index:2}.lpt .lpz{height:auto}.lps p{min-height:4.1em}.lpd{position:relative;order:7;right:auto;bottom:auto;margin:0 0 18px}.lpt h1{font-size:clamp(36px,10.5vw,54px);margin-top:6px;order:1}.lpt>p{order:2;margin:10px 0 0;font-size:17px}.lph{order:3;align-self:stretch;height:46svh;margin:0 -10px}.lpw{order:4;margin-top:16px}.lpw button{padding:8px 13px}.lpf{order:5;margin-top:12px}.lpz{order:6;margin:16px 0 10px}}
 /* Projektstraße */
 .str{display:flex;overflow-x:auto;border-radius:10px;margin:18px 0 6px;scrollbar-width:thin}
 .str button{flex:1 0 176px;height:268px;position:relative;overflow:hidden;border:0;padding:0;text-align:left;background:var(--feld);color:var(--fi);display:block}.str button:last-child{flex-basis:150px}
@@ -86,8 +86,8 @@ g.neu path:last-child{stroke-dasharray:170;animation:male .9s ease-out both}g.ne
 }
 h2[tabindex='-1']:focus{outline:none}
 #anfd{width:min(94vw,520px);max-height:94vh;overflow:auto}#anfd .anm{max-width:none}#anfd fieldset{margin-top:18px}#anfd legend{font-size:17px;font-weight:500}#anfd .paar{margin-top:4px}#anfd .hi{margin:8px 0 4px}#anfd textarea{min-height:70px}.lpr .k{flex:none}
-@media(max-width:820px){.lpr{gap:14px}.lpr .k{padding:9px 15px}}
-@media(min-width:821px) and (max-height:760px){.lps p{font-size:16px}.lps b{font-size:23px}.lpr{min-height:44px}.lpt h1{font-size:clamp(34px,4.4vw,56px)}.lpt{padding-top:10px}}
+@media(max-width:960px){.lpr{gap:14px}.lpr .k{padding:9px 15px}}
+@media(min-width:961px) and (max-height:760px){.lps p{font-size:16px}.lps b{font-size:23px}.lpr{min-height:44px}.lpt h1{font-size:clamp(34px,4.4vw,56px)}.lpt{padding-top:10px}}
 /* Leiste oben: der aktive Reiter steht als kleines Haus mit Giebel auf der Kante */
 html{--lh:62px;scroll-padding-top:calc(var(--lh) + 12px)}
 #leiste{position:sticky;top:0;z-index:6;height:var(--lh);display:flex;align-items:stretch;gap:clamp(8px,2vw,26px);padding:0 clamp(12px,2.2vw,28px);background:#20242b;color:#f3f1ea}
@@ -299,7 +299,7 @@ function schnitt(o){const M=40,W=9.5,d=.36,T='#20242b',A='var(--zi)';let sd=7;co
  const stift=(x,y,b,h,leise,form)=>{const id=(o.id||'')+'c'+(x*10|0)+'_'+((y+9)*10|0);let s='';for(let t=-h;t<b;t+=.105){const a=Math.max(0,t),e=Math.min(b,t+h),j=()=>(rnd()-.5)*.1,x0=x+a+j(),y0=y+a-t+j(),x1=x+e+j(),y1=y+e-t+j();s+=`M${q(x0,y0)}Q${q((x0+x1)/2+j(),(y0+y1)/2+j())} ${q(x1,y1)}`}
   if(form)defs+=`<clipPath id="${id}"><path d="${form}"/></clipPath>`;farb+=`<g data-c="${id}" opacity="${leise?.38:1}"${form?` clip-path="url(#${id})"`:''}><path d="${form||RG(x+.03,y+.03,b-.06,h-.06)}" fill="${A}" opacity=".26"/><path d="${s}" fill="none" stroke="${A}" stroke-width="3.6" opacity=".55"/></g>`};
  const wort=(x,y,t,an)=>txt+=`<text class="ra${an?' f':''}" x="${(x*M).toFixed(1)}" y="${(-y*M).toFixed(1)}">${t}</text>`;
- const tap=(x,y,b,h,k)=>txt+=`<path data-sp="${k}" d="${RG(x,y,b,h)}" fill="#0000"/>`;
+ let dachF='';const tap=(p,k)=>txt+=`<path data-sp="${k}" d="${p}" fill="#0000"><title>${(SPIEL.find(x=>x[0]===k)||[])[1]||''}</title></path>`;
  // Möbel
  const MO={
  kueche(x,y,w,oben=1){x+=.12;S(R(x,y+.1,2.45,.78)+R(x-.03,y+.88,2.53,.05)+R(x+2.58,y,.64,2.05));F(P([[x+.05,y],[x+2.4,y]])+[.6,1.2,1.8].map(t=>P([[x+t,y+.1],[x+t,y+.88]])).join('')+[.1,.7,1.3,1.9].map(t=>P([[x+t,y+.76],[x+t+.4,y+.76]])).join('')+R(x+1.26,y+.2,.48,.5)+P([[x+2.58,y+1.35],[x+3.22,y+1.35]])+P([[x+2.68,y+1.5],[x+2.68,y+1.85]])+P([[x+2.68,y+.9],[x+2.68,y+1.2]])+R(x+1.36,y+.93,.34,.2)+P([[x+1.28,y+1.08],[x+1.78,y+1.08]])+`M${q(x+.35,y+.93)}v-12q0-7 7-7t7 7`);if(oben){S(R(x,y+1.5,1.1,.6)+P([[x+1.95,y+2.5],[x+1.72,y+2.5],[x+1.72,y+1.85],[x+1.95,y+1.6],[x+1.15,y+1.6],[x+1.38,y+1.85],[x+1.38,y+2.5]]));F(P([[x+.55,y+1.5],[x+.55,y+2.1]]))}},
@@ -318,14 +318,14 @@ function schnitt(o){const M=40,W=9.5,d=.36,T='#20242b',A='var(--zi)';let sd=7;co
  // Geschosse
  const geschoss=(y,zellen,keller)=>{innen+=RG(d,y,W-2*d,2.5);const fest={kueche:3.5,bad:2.5},rest=zellen.filter(c=>!fest[c.art]),frei=W-2*d-.12*(zellen.length-1)-zellen.reduce((a,c)=>a+(fest[c.art]||0),0);let x=d,wand=0;
   if(!rest.length&&zellen.length)fest[zellen.at(-1).art]+=frei;
-  zellen.forEach((c,i)=>{const w=fest[c.art]||frei/rest.length;if(i){C(RG(x,y,.12,2.5));wand=x+.06;x+=.12}if(c.an)stift(x,y,w,2.5,c.leise);MO[c.art](x,y,w);wort(x+w/2,y+2.2,c.t,c.an&&!c.leise);if(o.spiel)tap(x,y,w,2.5,{bad:'bad',kueche:'kueche',heizung:'energie'}[c.art]||'einr');x+=w});return wand||d+4.6};
+  zellen.forEach((c,i)=>{const w=fest[c.art]||frei/rest.length;if(i){C(RG(x,y,.12,2.5));wand=x+.06;x+=.12}if(c.an)stift(x,y,w,2.5,c.leise);MO[c.art](x,y,w);wort(x+w/2,y+2.2,c.t,c.an&&!c.leise);if(o.spiel)tap(RG(x,y,w,2.5),c.sp||{bad:'bad',kueche:'kueche',heizung:'energie',vorrat:'keller'}[c.art]||'einr');x+=w});return wand||d+4.6};
  const wand=(x,y,h,f)=>{if(!f)return C(RG(x,y,d,h));C(RG(x,y,d,f[0])+RG(x,y+f[1],d,h-f[1])+RG(x+(x<1?-.12:0),y+f[0]-.06,d+.12,.06));F([0,.13,.2,d].map(t=>gr([[x+t,y+f[0]],[x+t,y+f[1]]])).join(''))};
  const ho={};o.etagen.forEach(e=>{const i='EOP'.indexOf(e.c),y=e.c==='K'?-2.8:i*2.8;ho[e.c]=y;const w=geschoss(y,e.zellen);e.wand=w;
   if(e.c==='K'){wand(0,y,2.5,o.kb?null:[1.75,2.25]);wand(W-d,y,2.5,o.tief?[.06,2.1]:o.kb?[1.2,2.2]:null);C(RG(-.15,y-.3,W+.3,.3)+RG(-.25,y-.62,.85,.34)+RG(W-.6,y-.62,.85,.34)+RG(3.95,y-.62,.75,.34))}
   else{wand(0,y,2.5,i?[1.05,2.1]:[.95,2.15]);wand(W-d,y,2.5,i?[.9,2.15]:[.06,2.15]);C(RG(0,y-.3,W,.3))}});
  if(o.wh){C(RG(0,-.3,W,.3));let b='';for(let t=.1;t<W;t+=.25)b+=gr([[t,-.5],[t+.2,-.3]]);F(b)}else if(!o.keller)C(RG(-.15,-.34,W+.3,.1)+RG(-.1,-1,.6,.72)+RG(W-.5,-1,.6,.72));
  // Dach
- if(schraeg){const s=.86,Y=(x,a)=>first+a-Math.abs(x-W/2)*s,ue=.75,form=gr([[d,top],[W-d,top],[W-d,Y(W-d,-.36)],[W/2,first-.36],[d,Y(d,-.36)]],1);innen+=form;ho.D=top;C(RG(0,top-.3,W,.3)+RG(0,top,d,knie)+RG(W-d,top,d,knie));const z=o.dach;
+ if(schraeg){const s=.86,Y=(x,a)=>first+a-Math.abs(x-W/2)*s,ue=.75,form=gr([[d,top],[W-d,top],[W-d,Y(W-d,-.36)],[W/2,first-.36],[d,Y(d,-.36)]],1);innen+=form;dachF=form;ho.D=top;C(RG(0,top-.3,W,.3)+RG(0,top,d,knie)+RG(W-d,top,d,knie));const z=o.dach;
   if(z.length===1&&z[0].an)stift(d,top,W-2*d,4.6,z[0].leise,form);else z.forEach((c,i)=>{const h=W/2;if(c.an)stift(i?h:d,top,h-d,4.6,c.leise,i?gr([[h,top],[W-d,top],[W-d,Y(W-d,-.36)],[h,first-.36]],1):gr([[d,top],[h,top],[h,first-.36],[d,Y(d,-.36)]],1))});
   if(z.length>1)C(RG(W/2-.06,top,.12,first-top-.3));
   z.forEach((c,i)=>{const x=z.length>1?(i?W/2+.1:W/2-(c.art==='kueche'?3.4:2.6)):W/2-(c.art==='schlaf'?2.3:c.art==='boden'?1.7:c.art==='kueche'?1.7:1.3);if(c.art==='kueche')MO.kueche(x,top,3.4,0);else if(c.art==='bad')MO.bad(x,top,2.5,0);else if(c.art==='schlaf')MO.schlaf(x,top,4.7);else MO.boden(x,top);wort(z.length>1?W/2+(i?1.45:-1.45):W/2,top+2.45,c.t,c.an&&!c.leise)});
@@ -344,7 +344,7 @@ function schnitt(o){const M=40,W=9.5,d=.36,T='#20242b',A='var(--zi)';let sd=7;co
  for(const[c,t]of o.umbau){const e=o.etagen.find(x=>x.c===c);if(!e)continue;const y=ho[c],w=e.wand,hat=x=>!t||t.some(a=>x.test(a));if(hat(/Wand entf/))extra2+=`<path d="${RG(w-.11,y,.22,2.5)}" fill="var(--feld)" stroke="${A}" stroke-width="3" stroke-dasharray="9 6"/>`;else if(hat(/Neue Wand/))extra2+=`<path d="${RG(w-.09,y,.18,2.5)}" fill="${A}"/>`;if(t&&hat(/Tür/))extra2+=`<path d="${RG(w-.16,y+.02,.32,2.05)}" fill="${t.includes('Neue Tür')?'var(--wand)':A}" stroke="${A}" stroke-width="3.4"/>`;if(hat(/Fenster/))extra2+=`<path d="${RG(W-d-.03,y+.85,d+.06,1.3)}" fill="${t&&!t.some(a=>/Neues|größer/.test(a))?A:'var(--wand)'}" stroke="${A}" stroke-width="3.4"/>`}
  if(o.anbau){const y=o.tief?-2.8:0;extra+=`<path d="${RG(W+.06,y,2.35,2.5)}" fill="var(--wand)" opacity=".8"/>`;stift(W+.1,y,2.3,2.5);extra2+=`<path d="${RG(W+.03,y-.1,2.45,2.8)}" fill="none" stroke="${A}" stroke-width="4" stroke-dasharray="12 8"/>`;wort(W+1.25,y+1.2,'ANBAU',1)}
  if(o.haus)extra2+=`<path d="${schraeg?gr([[-.5,-.1],[-.5,top],[-1,top+.35],[W/2,first+.75],[W+1,top+.35],[W+.5,top],[W+.5,-.1]]):gr([[-.5,-.1],[-.5,top+.8],[W+.5,top+.8],[W+.5,-.1]])}" fill="none" stroke="${A}" stroke-width="4.5" stroke-dasharray="14 9"/>`;
- if(o.spiel)tap(d,top,W-2*d,2.6,'dach');
+ if(o.spiel)tap(dachF||RG(d,top,W-2*d,2.6),'dach');
  // Gelände
  const gl=o.eben?[[-3.1,-.05],[0,-.05]]:[[-3.1,.28],[-2.2,.2],[-1,.02],[0,-.1]],re=o.eben?[[W,-.05],[W+1.1,-.05],[W+3.1,-.05]]:o.tief?[[W,-2.86],[W+1,-2.9],[W+3.1,-3.05]]:o.hang==='leicht'?[[W,-.35],[W+1.2,-.6],[W+3.1,-1]]:o.hang==='stark'?[[W,-.6],[W+1.2,-1.1],[W+3.1,-1.8]]:[[W,-.1],[W+1.2,-.14],[W+3.1,-.3]];let sch='';for(const l of[gl,re])for(let x=l[0][0]+.05;x<l.at(-1)[0];x+=.17){const i=l.findIndex((p,k)=>l[k+1]&&x<=l[k+1][0]),a=l[i],b=l[i+1],y=a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]),h=.28+rnd()*.25;sch+=gr([[x,y-.05],[x-h,y-.05-h]])}
  const l9=[[-200,gl[0][1]],...gl],r9=[...re,[200,re.at(-1)[1]]],erde=o.erde?`<path class="erde" d="${gr([...l9,...r9,[200,-80],[-200,-80]],1)}" fill="var(--erde)"/><path class="erde" d="${gr([l9[0],l9[1]])+gr([re.at(-1),r9.at(-1)])}" fill="none" stroke="${T}" stroke-width="3.4"/>`:'';
@@ -366,6 +366,7 @@ const hausTeile=(A,U,X={})=>{const z=ziele(s),N=neub(s),wh=!N&&s.art==='whg',n=+
  if(kel){const l=[];if(Ks.includes('K'))l.push(zelle('K','kueche','KOCHEN'));if(Bs.includes('K'))l.push(zelle('K','bad','BAD'));l.push({art:'heizung',t:'HEIZUNG',an:z.includes('energie'),leise:!!A.et});if(l.length<3)l.push(kb?zelle('K',l.length>1?'schlaf':'wohn','WOHNEN'):{art:'vorrat',t:'VORRAT'});et.push({c:'K',zellen:l})}
  const dl=[];if(Ks.includes('D'))dl.push(zelle('D','kueche','KOCHEN'));if(Bs.includes('D'))dl.push(zelle('D','bad','BAD'));if(!dl.length)dl.push(dw==='aus'?zelle('D','schlaf','ZIMMER'):{...zelle('D','boden',N?'DACH':'DACHBODEN'),an:hier('D',()=>1)});
  const tief=kb||kel&&s.hang==='stark',um=[];if(z.includes('umbau')){for(const u of s.umbau||[]){const c=u.e||'E',x=um.find(x=>x[0]===c);x?x[1].push(u.a):um.push([c,[u.a]])}if(!um.length)um.push(['E',null])}
+ if(X.kellerAn){const k=et.find(e=>e.c==='K'),i=k?k.zellen.findIndex(c=>c.art==='vorrat'):-1;if(i>=0)k.zellen[i]={art:'wohn',t:'HOBBYRAUM',an:1,sp:'keller'}}
  if(X.dachAn)dl.splice(0,9,{art:'schlaf',t:'ZIMMER',an:1});
  return schnitt({n,wh,flach:dw==='flach',keller:kel,kb,tief,hang:s.hang,etagen:et,dach:dl,energie:z.includes('energie'),anbau:hat(s,'anbau')&&!X.anbauWeg,umbau:um,haus:z.includes('haus'),pfeil:N?z.includes('platz')?2:1:0,marken:E.map(e=>[e[0],e[3]]),jetzt:A.et||U&&U.e||'',tipp:!!(A.q&&A.q.some(q=>q.typ==='stapel')),breit:innerWidth>820,nah:A.et||U&&U.e||(wh?'E':''),...X})};
 const haus=()=>{const A=schritte(s)[nr]||{},U=A.q&&A.q.some(q=>q.typ==='liste')&&s.umbau[auf],z=ziele(s),N=neub(s);$('svg').innerHTML=hausTeile(A,U);
@@ -713,11 +714,11 @@ $('leiste').addEventListener('click',async e=>{const a=e.target.closest('a,[data
  if((kd||eigen)&&pj&&warte){e.preventDefault();clearTimeout(warte);warte=null;try{await schreibe(pj)}catch(x){}location.href=a.href}});
 for(const k of['app','ueber','antw','plan'])new MutationObserver(()=>knav()).observe($(k),{attributes:true,attributeFilter:['hidden']});
 // ---------- Startseite: das Haus zum Antippen
-const BOX='-128 -470 692 650',SPIEL=[['bad','Neues Bad'],['kueche','Neue Küche'],['einr','Einrichten'],['umbau','Wände ändern'],['energie','Heizung und Solar'],['dach','Dach ausbauen'],['anbau','Anbauen']],SPT={dach:'Dachausbau',anbau:'Anbau'};
+const BOX='-128 -470 692 650',SPIEL=[['bad','Neues Bad'],['kueche','Neue Küche'],['einr','Einrichten'],['umbau','Wände ändern'],['energie','Heizung und Solar'],['dach','Dach ausbauen'],['keller','Keller ausbauen'],['anbau','Anbauen']],SPT={dach:'Dachausbau',anbau:'Anbau'};
 const SCHR=[['Link anfordern','Klaus schickt dir deinen persönlichen Link. Ein Konto oder ein Passwort brauchst du nicht.'],['Wünsche antippen','Pläne und Fotos lädst du gleich mit hoch, auch vom Handy.'],['Grundriss prüfen','Du schiebst Wände und Fenster dahin, wo sie heute wirklich sind.'],['Haus ansehen','Daraus wird ein 3D-Modell, in dem du Bestand und Umbau vergleichst.']];
 // Zeichnung für ein beliebiges Projekt, ohne die Maske zu stören
 const hausVon=(st,x)=>{const a=s;s=st;try{return hausTeile({},null,x)}finally{s=a}};
-const spielHaus=w=>hausVon({start:'best',etagen:'2',keller:'ja',umbau:[],ziel:w.filter(k=>k!=='dach')},{id:'lp',box:BOX,erde:1,spiel:1,dachAn:w.includes('dach'),marken:[],breit:true});
+const spielHaus=w=>hausVon({start:'best',etagen:'2',keller:'ja',umbau:[],ziel:w.filter(k=>k!=='dach'&&k!=='keller')},{id:'lp',box:BOX,erde:1,spiel:1,dachAn:w.includes('dach'),kellerAn:w.includes('keller'),marken:[],breit:true});
 function startseite(t){let l=null;try{l=JSON.parse(localStorage.getItem(LINKK)||'null')}catch(e){}if(!l||!/^[0-9a-f]{32,80}$/.test(l.t))l=null;
  const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;let wahl=ruhig?['bad']:[],f=l&&l.f||'gelb',uhr=null,vorf=!ruhig,i=0;farbe(f);
  tafel(`<section class="lp wachse"><div class="lpt"><h1>Was würdest du an deinem Haus ändern?</h1><p>${l&&l.n?'Schön, dass du wieder da bist, '+esc(l.n)+'. ':''}Tipp es im Haus an oder wähl es hier aus.</p>
@@ -741,7 +742,7 @@ function startseite(t){let l=null;try{l=JSON.parse(localStorage.getItem(LINKK)||
  // Boden steht sofort, darüber wächst das Haus
  if(!ruhig){const g=H.firstChild,u=g.cloneNode(true);g.classList.add('auf');[...u.children].forEach(x=>x.classList.contains('erde')||x.remove());u.setAttribute('aria-hidden','true');H.prepend(u)}
  // kurze Vorführung, bis jemand selbst etwas antippt; nach einer Runde bleibt das Bild stehen
- if(vorf)uhr=setInterval(()=>{if(!W0.isConnected||i>=SPIEL.length)return clearInterval(uhr);if(document.hidden||document.querySelector('dialog[open]'))return;W0.classList.remove('wachse');wahl=[...wahl,SPIEL[[0,4,1,5,3,6,2][i++]][0]].slice(-3);mal()},2100);
+ if(vorf)uhr=setInterval(()=>{if(!W0.isConnected||i>=SPIEL.length)return clearInterval(uhr);if(document.hidden||document.querySelector('dialog[open]'))return;W0.classList.remove('wachse');wahl=[...wahl,SPIEL[[0,4,1,5,3,7,2,6][i++]][0]].slice(-3);mal()},2100);
  // Die vier Schritte wechseln sich im Boden ab. Antippen hält an, darüberfahren auch
  const Z=W0.querySelector('.lpz');let schr=0,halt=ruhig;const zeigS=n=>{schr=n;Z.querySelectorAll('.lps>div').forEach((e,k)=>{e.className=k===n?'an':k===(n+3)%4?'weg':'';e.inert=k!==n});Z.querySelectorAll('[data-ls]').forEach((e,k)=>k===n?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current'));Z.classList.toggle('steht',halt)};
  zeigS(0);Z.addEventListener('animationend',e=>{if(e.animationName==='fuelle'&&!halt)zeigS((schr+1)%4)});
@@ -752,7 +753,7 @@ function anfrage(wahl,f){const D=$('anfd'),z=new Set(wahl),b=(s,an)=>D.querySele
  D.onclick=async e=>{const t=e.target.closest('button'),d=t?t.dataset:{};if(e.target===D||d.lzu)return D.close();if(d.ah)st=d.ah;if(d.az)z.has(d.az)?z.delete(d.az):z.add(d.az);if(d.ah||d.az)neu()};
  $('anff').onsubmit=async e=>{e.preventDefault();const n=$('an').value.trim(),m=$('ae').value.trim(),k=e.submitter||D.querySelector('.k.v'),F=(t,id)=>{$('afe').textContent=t;$(id).setAttribute('aria-invalid','true');$(id).focus()};$('an').removeAttribute('aria-invalid');$('ae').removeAttribute('aria-invalid');$('afe').textContent='';
   if(n.length<2)return F('Bitte trag deinen Namen ein.','an');if(!/^[^@\s<>",;?&]+@[^@\s<>",;?&]+\.[a-z]{2,}$/i.test(m))return F('Bitte prüf die E-Mail-Adresse.','ae');k.disabled=true;
-  const{error}=await SB.rpc('haus_anfragen',{daten:{name:n,mail:m,start:st,ziel:st==='neu'?['haus']:[...new Set([...z].map(x=>x==='dach'?'anbau':x))],plz:$('ap').value,ort:$('ao').value,text:$('at').value,farbe:f,web:$('aweb').value}});k.disabled=false;
+  const{error}=await SB.rpc('haus_anfragen',{daten:{name:n,mail:m,start:st,ziel:st==='neu'?['haus']:[...new Set([...z].map(x=>x==='dach'||x==='keller'?'anbau':x))],plz:$('ap').value,ort:$('ao').value,text:[st==='neu'?'':['dach','keller'].filter(x=>z.has(x)).map(x=>SPIEL.find(y=>y[0]===x)[1]).join(', '),$('at').value.trim()].filter(Boolean).join('. '),farbe:f,web:$('aweb').value}});k.disabled=false;
   if(error){$('afe').textContent=/Zu oft/.test(error.message)?'Heute sind schon mehrere Anfragen da. Versuch es morgen wieder oder melde dich direkt bei Klaus.':'Das hat nicht geklappt. Prüf die Verbindung und versuch es noch einmal.';return}
   D.innerHTML=`<h2 tabindex="-1">Anfrage ist bei Klaus</h2><p>Dein Link kommt per E-Mail an <b>${esc(m)}</b>, sobald Klaus ihn abschickt. Leg schon mal Pläne und Fotos bereit, falls du welche hast.</p><div class="reihe"><button type="button" class="k v" data-lzu="1">Schließen</button></div>`;D.querySelector('h2').focus();D.onclose=()=>anmelden()}}
 const neuAnf=p=>!!p.anfrage&&!p.anfrage.gesendet&&!p.geoeffnet;
