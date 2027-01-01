@@ -67,7 +67,7 @@ input[type=text],input[type=password],input[type=number],textarea,select{width:1
 @media(min-width:560px) and (max-width:820px){.schritte ol{grid-template-columns:1fr 1fr}}
 /* Projektstraße */
 .str{display:flex;overflow-x:auto;border-radius:10px;margin:18px 0 6px;scrollbar-width:thin}
-.str button{flex:1 0 210px;max-width:420px;height:268px;position:relative;overflow:hidden;border:0;padding:0;text-align:left;background:var(--feld);color:var(--fi);display:block}.str button:last-child{flex-basis:170px}
+.str button{flex:1 0 176px;max-width:420px;height:268px;position:relative;overflow:hidden;border:0;padding:0;text-align:left;background:var(--feld);color:var(--fi);display:block}.str button:last-child{flex-basis:150px}
 .str span{position:absolute;left:14px;right:14px;top:11px;z-index:1;font:600 20px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;overflow-wrap:anywhere}.str span i{display:block;font:500 15px/1.35 Barlow,sans-serif;margin-top:2px}
 .str svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:215px;overflow:visible;transform-origin:50% 76%;transition:transform .25s}.str button:hover svg{transform:scale(1.05)}.str .ra,.str .et{display:none}
 .str .zu{--feld:light-dark(#e4e5e6,#4a4d55);--wand:light-dark(#f4f4f4,#85888f);--fi:light-dark(#20242b,#f3f1ea)}.str .zu svg>:not(.erde){opacity:.45}
@@ -79,7 +79,7 @@ input[type=text],input[type=password],input[type=number],textarea,select{width:1
 /* Bewegung: Haus wächst einmal aus dem Boden, der Stift malt gewählte Räume aus */
 @media(prefers-reduced-motion:no-preference){
 .lp,.lp *{transition:background-color .5s,color .3s}
-.wachse .lph svg>:not(.erde){animation:wachse 1.5s cubic-bezier(.3,.7,.2,1) both}@keyframes wachse{from{clip-path:inset(100% -60% -5% -60%)}to{clip-path:inset(-10% -60% -5% -60%)}}
+.wachse .lph svg.auf{animation:wachse 1.5s cubic-bezier(.3,.7,.2,1) both}@keyframes wachse{from{clip-path:inset(98% -100vw -100vh -100vw)}to{clip-path:inset(-20% -100vw -100vh -100vw)}}
 g.neu path:last-child{stroke-dasharray:170;animation:male .9s ease-out both}g.neu path:first-child{animation:fuell .9s ease-out both}@keyframes male{from{stroke-dashoffset:170}to{stroke-dashoffset:0}}@keyframes fuell{from{opacity:0}}
 }
 h2[tabindex='-1']:focus{outline:none}
@@ -682,6 +682,8 @@ function startseite(t){let l=null;try{l=JSON.parse(localStorage.getItem(LINKK)||
   W0.querySelectorAll('[data-lw]').forEach(b=>b.setAttribute('aria-pressed',wahl.includes(b.dataset.lw)));W0.querySelectorAll('[data-lf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lf===f))};
  const um=k=>{clearInterval(uhr);if(vorf){vorf=false;wahl=[]}wahl=wahl.includes(k)?wahl.filter(x=>x!==k):[...wahl,k];W0.classList.remove('wachse');mal()};
  mal();
+ // Boden steht sofort, darüber wächst das Haus
+ if(!ruhig){const g=H.firstChild,u=g.cloneNode(true);g.classList.add('auf');[...u.children].forEach(x=>x.classList.contains('erde')||x.remove());u.setAttribute('aria-hidden','true');H.prepend(u)}
  // kurze Vorführung, bis jemand selbst etwas antippt; nach einer Runde bleibt das Bild stehen
  if(vorf)uhr=setInterval(()=>{if(!W0.isConnected||i>=SPIEL.length)return clearInterval(uhr);if(document.hidden||lg.open)return;W0.classList.remove('wachse');wahl=[...wahl,SPIEL[[0,4,1,5,3,6,2][i++]][0]].slice(-3);mal()},2100);
  W0.onclick=e=>{const b=e.target.closest('[data-lw],[data-sp],[data-lf],[data-anm]');if(!b)return;const d=b.dataset;if(d.anm)return lg.showModal();if(d.lf){f=d.lf;farbe(f);W0.classList.remove('wachse');return mal()}um(d.lw||d.sp)};
