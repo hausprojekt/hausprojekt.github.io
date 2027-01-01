@@ -9,7 +9,7 @@ function stand(d,min,br,la){const n=Math.round((Date.UTC(d.getFullYear(),d.getMo
 function tag(d,br,la){let a=null,u=null,v=stand(d,0,br,la)[1]+.83;for(let m=1;m<1440;m++){const e=stand(d,m,br,la)[1]+.83;if(v<0&&e>=0)a=m;if(v>=0&&e<0)u=m;v=e}return[a,u]}
 function himmel(szene,weit){const u={so:{value:new T.Vector3(0,1,0)},ho:{value:new T.Color()},ze:{value:new T.Color()},gl:{value:new T.Color()},na:{value:0},sc:{value:new T.Color()},env:{value:0}},m=new T.ShaderMaterial({uniforms:u,side:T.BackSide,depthWrite:false,depthTest:false,fog:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`varying vec3 d;uniform vec3 so,ho,ze,gl,sc;uniform float na,env;
- float h2(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+ float pm(float x){return mod(floor((x*34.+1.)*x+.5),289.);}float h2(vec2 p){p=mod(floor(p+.5),289.);return fract(pm(pm(p.x)+p.y)*.0243902439);}
  float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
  float wo(vec2 p){float a=.5,s=0.;mat2 r=mat2(.8,.6,-.6,.8);for(int i=0;i<6;i++){s+=a*n2(p);p=r*p*2.07+3.1;a*=.5;}return s;}
  void main(){vec3 v=normalize(d);float h=max(v.y,0.),s=max(dot(v,so),0.),tg=1.-na;vec3 c=mix(ho,ze,pow(min(h*1.35,1.),.5));
