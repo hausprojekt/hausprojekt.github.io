@@ -45,11 +45,11 @@ function wahl(k,f,uv,innen,o={}){const a=KARTE[k];if(!a)return null;const g={pla
 // ---------- Boden: das Luftbild gibt die Farbe, aus der Nähe kommen echtes Gras und Kies dazu
 function boden(ma,weit){ma.roughness=1;ma.envMapIntensity=.55;if(weit)return ma;const U={tR:{value:wiederhol('rasen.webp')},tRn:{value:wiederhol('rasen_n.jpg')},tW:{value:wiederhol('weg.webp')},tWn:{value:wiederhol('weg_n.jpg')}};
  ma.onBeforeCompile=h=>{Object.assign(h.uniforms,U);h.vertexShader='varying vec3 vWp;\n'+h.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
-  h.fragmentShader='uniform sampler2D tR,tRn,tW,tWn;varying vec3 vWp;float gGr,gNa;\n'+RAUSCH+h.fragmentShader.replace('#include <map_fragment>',`vec3 w=diffuse;
+  h.fragmentShader='uniform sampler2D tR,tRn,tW,tWn;varying vec3 vWp;float gGr,gNa;\n'+RAUSCH+h.fragmentShader.replace('#include <map_fragment>',`vec3 w=diffuse,gm=diffuse;
   #ifdef USE_MAP
-   vec4 fein=mapTexelToLinear(texture2D(map,vUv));w=mapTexelToLinear(texture2D(map,vUv,3.2)).rgb;diffuseColor.rgb*=fein.rgb;
+   vec4 fein=mapTexelToLinear(texture2D(map,vUv));w=mapTexelToLinear(texture2D(map,vUv,3.4)).rgb*.62;gm=mapTexelToLinear(texture2D(map,vUv,1.6)).rgb;diffuseColor.rgb*=fein.rgb*.62;
   #endif
-  {vec2 p=vWp.xz;float d=length(cameraPosition-vWp);gNa=1.-smoothstep(14.,75.,d);float n=fb(p*.35),l=dot(w,vec3(.2126,.7152,.0722));gGr=smoothstep(-.004,.022,(w.g-max(w.r,w.b))/max(.05,l)*.1+(n-.5)*.012);
+  {vec2 p=vWp.xz;float d=length(cameraPosition-vWp);gNa=1.-smoothstep(14.,75.,d);float n=fb(p*.35),l=dot(w,vec3(.2126,.7152,.0722));float lg=max(.004,dot(gm,vec3(.2126,.7152,.0722)));gGr=smoothstep(.0,.09,(gm.g-max(gm.r,gm.b))/lg+(min(gm.r,gm.g)-gm.b)/lg*.8-.245+smoothstep(.07,.03,lg)*.4+(n-.5)*.06);
   vec3 a=pow(mix(texture2D(tR,p/1.6).rgb,texture2D(tR,vec2(p.y,-p.x)/2.3+.37).rgb,smoothstep(.35,.65,ns(p*.8))),vec3(2.2))/.55,b=pow(texture2D(tW,p/2.).rgb,vec3(2.2))/.54;
   vec3 gr=mix(w*1.15,vec3(.074,.118,.026)*(.75+l*2.2),.62)*(.72+.6*n)*mix(vec3(1.),vec3(1.25,1.08,.8),smoothstep(.55,.8,fb(p*.13+9.))*.7),we=mix(w,vec3(.3,.285,.26)*(.6+l*1.6),.45)*(.85+.3*n);
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(we*b,gr*a,gGr),gNa);}`)
@@ -67,7 +67,7 @@ let grasM=null;function gras(l){const g=new T.BufferGeometry(),po=[],no=[],uv=[]
  if(!grasM){grasM=new MS({map:bild('gras.webp'),alphaTest:.3,side:T.DoubleSide,roughness:.9,envMapIntensity:.6});grasM.alphaToCoverage=!grob;grasM.onBeforeCompile=beidseitig;grasM.customProgramCacheKey=()=>'gras'}
  const o=new T.InstancedMesh(g,grasM,l.length),d=new T.Object3D(),c=new T.Color();l.forEach(([x,y,zz,h],i)=>{d.position.set(x,y,zz);d.rotation.y=zu()*6.3;const s=.8+zu()*.5;d.scale.set(s,s*(h||1)*(.7+zu()*.6),s);d.updateMatrix();o.setMatrixAt(i,d.matrix);const f=.62+zu()*.45;o.setColorAt(i,c.setRGB(f*(1.1+zu()*.25),f*1.1,f*.75))});o.receiveShadow=true;o.castShadow=false;o.frustumCulled=false;o.raycast=()=>{};return o}
 // Welche Stellen sind grün? Liest das geladene Luftbild aus
-function gruenKarte(img){try{const c=document.createElement('canvas'),n=c.width=c.height=512,x=c.getContext('2d');x.filter='blur(1px)';x.drawImage(img,0,0,n,n);const d=x.getImageData(0,0,n,n).data;return(u,v)=>{const i=(Math.min(n-1,Math.max(0,(1-v)*n|0))*n+Math.min(n-1,Math.max(0,u*n|0)))*4,r=d[i],g=d[i+1],b=d[i+2];return g>r*1.02+1&&g>b*1.06}}catch(e){return null}}
+function gruenKarte(img){try{const c=document.createElement('canvas'),n=c.width=c.height=512,x=c.getContext('2d');x.filter='blur(1px)';x.drawImage(img,0,0,n,n);const d=x.getImageData(0,0,n,n).data;return(u,v)=>{const i=(Math.min(n-1,Math.max(0,(1-v)*n|0))*n+Math.min(n-1,Math.max(0,u*n|0)))*4,r=d[i],g=d[i+1],b=d[i+2];const k=v=>Math.pow(v/255,2.2),R=k(r),G=k(g),B=k(b),l=Math.max(.004,.2126*R+.7152*G+.0722*B);return(G-Math.max(R,B))/l+(Math.min(R,G)-B)/l*.8-.245+(l<.05?.3:0)>.045}}catch(e){return null}}
 // ---------- Himmelslicht und Spiegelungen
 let pm=null,ziel=null,um=null;function umgebung(rend,szene,hi,l){if(!pm){pm=new T.PMREMGenerator(rend);um=new T.Scene();um.add(new T.Mesh(new T.SphereGeometry(40,32,20),hi.o.material))}const u=hi.u.env;u.value=1;const a=pm.fromScene(um,0,.1,100);u.value=0;szene.environment=a.texture;if(ziel)ziel.dispose();ziel=a}
 // ---------- Schatten in Ecken und Fugen: eigener Durchgang mit halber Auflösung, liegt über dem fertigen Bild
