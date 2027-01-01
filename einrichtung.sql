@@ -184,3 +184,17 @@ create or replace function public.haus_modell(t text) returns jsonb language sql
   select jsonb_build_object('name', p.s ->> 'name', 'farbe', p.s ->> 'farbe', 'plan', p.plan ->> 'd', 'modell', p.modell) from public.haus_projekte p where p.token = t and p.modell ? 'raus' $$;
 revoke all on function public.haus_modell(text) from public, anon, authenticated;
 grant execute on function public.haus_modell(text) to anon, authenticated;
+
+-- ---------- Einrichten im 3D-Haus: Möbel, Türen und Fenster. Getrennt vom geprüften Grundriss
+alter table public.haus_projekte add column if not exists einrichtung jsonb;
+create or replace function public.haus_modell(t text) returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('name', p.s ->> 'name', 'farbe', p.s ->> 'farbe', 'plan', p.plan ->> 'd', 'modell', p.modell, 'einrichtung', p.einrichtung) from public.haus_projekte p where p.token = t and p.modell ? 'raus' $$;
+create or replace function public.haus_einrichten(t text, d jsonb) returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if jsonb_typeof(d) is distinct from 'object' or length(d::text) > 250000 then raise exception 'Das lässt sich so nicht speichern'; end if;
+  update public.haus_projekte p set einrichtung = d where p.token = t and p.modell ? 'raus';
+  if not found then raise exception 'Projekt nicht gefunden'; end if;
+  return true;
+end $$;
+revoke all on function public.haus_einrichten(text, jsonb) from public, anon, authenticated;
+grant execute on function public.haus_einrichten(text, jsonb) to anon, authenticated;
