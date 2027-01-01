@@ -50,21 +50,23 @@ function beraterDb() {
 const ordne = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k]])) : x);
 const beraterDateien = { upload: hochladen, delete: async id => { ja(await SB.storage.from('haus').remove([id])); } };
 // Vorschaubilder nachladen
-let holt = false;
+let holt = false; const FEHLT = {}; // fehlende Dateien nicht ständig neu anfragen
 async function bilder() {
-  if (holt) return; const offen = [...document.querySelectorAll('[data-b]')].filter(e => !e.dataset.da), fehlt = [...new Set(offen.map(e => e.dataset.b).filter(i => !URLS[i]))];
+  if (holt) return; const offen = [...document.querySelectorAll('[data-b]')].filter(e => !e.dataset.da), fehlt = [...new Set(offen.map(e => e.dataset.b).filter(i => !URLS[i] && !(FEHLT[i] > Date.now())))];
   const setze = () => offen.forEach(e => { const u = URLS[e.dataset.b]; if (u) { e.dataset.da = 1; e[e.tagName === 'A' ? 'href' : 'src'] = u; } });
   setze(); if (!fehlt.length) return; holt = true;
-  try { for (const r of ja(await SB.storage.from('haus').createSignedUrls(fehlt, 3600))) URLS[r.path] = r.signedUrl || ''; setTimeout(() => fehlt.forEach(i => delete URLS[i]), 3300000); } catch (e) {} holt = false; setze();
+  try { for (const r of ja(await SB.storage.from('haus').createSignedUrls(fehlt, 3600))) URLS[r.path] = r.signedUrl || ''; setTimeout(() => fehlt.forEach(i => delete URLS[i]), 3300000); } catch (e) {}
+  for (const i of fehlt) if (!URLS[i]) FEHLT[i] = Date.now() + 30000; holt = false; setze();
+  offen.forEach(e => { if (e.isConnected && !e.dataset.da && FEHLT[e.dataset.b] && e.tagName === 'IMG') { const t = document.createElement('b'); t.textContent = 'Bild lädt gerade nicht'; e.replaceWith(t); } }); if (document.querySelector('[data-b]:not([data-da])')) bilder();
 }
 
 // Kunde: nur das eigene Projekt über den geheimen Link
 function kundenDb(token, sag) {
-  let wieder = null; const rpc = async (f, a) => ja(await SB.rpc(f, { t: token, ...a }));
+  let wieder = null, weg = false; const rpc = async (f, a) => ja(await SB.rpc(f, { t: token, ...a }));
   const db = { rpc, doc: () => ({ async set(d) {
     clearTimeout(wieder); const daten = { s: d.s, nr: d.nr, antworten: Object.fromEntries((d.fragen || []).map(f => [f.i, f.a || ''])), arten: Object.fromEntries((d.dateien || []).map(f => [f.id, f.art || ''])) };
     if (d.plan && d.plan.d) { daten.plan_d = d.plan.d; daten.plan_m = d.plan.m || {}; }
-    try { await rpc('haus_speichern', { daten }); sag('Gespeichert'); } catch (e) { sag('Keine Verbindung. Es wird gleich noch einmal versucht.', 1); wieder = setTimeout(() => db.doc().set(d).catch(() => {}), 5000); throw e; }
+    try { await rpc('haus_speichern', { daten }); if (weg) sag('Wieder verbunden, alles ist gespeichert.'); weg = false; } catch (e) { weg = true; sag('Keine Verbindung. Es wird gleich noch einmal versucht.', 1); wieder = setTimeout(() => db.doc().set(d).catch(() => {}), 5000); throw e; }
   } }) };
   return db;
 }
