@@ -1,0 +1,102 @@
+-- Hausprojekt: Tabellen, Zugriffsregeln und Funktionen. Kann mehrfach ausgeführt werden.
+create table if not exists public.haus_berater (email text primary key);
+alter table public.haus_berater enable row level security;
+revoke all on public.haus_berater from anon, authenticated;
+insert into public.haus_berater values ('DEINE-MAIL@beispiel.de') on conflict do nothing;
+
+create table if not exists public.haus_projekte (
+  id uuid primary key default gen_random_uuid(),
+  token text unique not null default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),
+  s jsonb not null default '{"v":1,"umbau":[]}', nr int not null default 0,
+  status text not null default 'Neu', notiz text not null default '',
+  dateien jsonb not null default '[]', muell jsonb not null default '[]',
+  fragen jsonb not null default '[]', fraus bigint, plan jsonb,
+  mit_link boolean not null default false,
+  erstellt timestamptz not null default now(), geoeffnet timestamptz, zuletzt timestamptz, abgeschickt timestamptz
+);
+alter table public.haus_projekte enable row level security;
+revoke all on public.haus_projekte from anon, authenticated;
+grant select, insert, update, delete on public.haus_projekte to authenticated;
+
+create or replace function public.haus_ist_berater() returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.haus_berater b where b.email = lower(coalesce(auth.jwt() ->> 'email', ''))) $$;
+drop policy if exists haus_berater_alles on public.haus_projekte;
+create policy haus_berater_alles on public.haus_projekte for all to authenticated
+  using ((select public.haus_ist_berater())) with check ((select public.haus_ist_berater()));
+
+-- Kunde: nur über den geheimen Link, nur das eigene Projekt, ohne Notiz und Status
+create or replace function public.haus_sicht(p public.haus_projekte) returns jsonb language sql immutable set search_path = '' as $$
+  select jsonb_build_object('id', p.id, 's', p.s, 'nr', p.nr, 'dateien', p.dateien, 'abgeschickt', p.abgeschickt,
+    'fragen', case when p.fraus is null then '[]'::jsonb else coalesce((select jsonb_agg(f order by o) from jsonb_array_elements(p.fragen) with ordinality x(f, o) where coalesce(f ->> 'von', '') <> 'Berater'), '[]'::jsonb) end,
+    'plan', case when p.plan ? 'raus' then p.plan end) $$;
+
+create or replace function public.haus_oeffnen(t text) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare p public.haus_projekte;
+begin
+  if public.haus_ist_berater() then select * into p from public.haus_projekte where token = t;
+  else update public.haus_projekte set geoeffnet = coalesce(geoeffnet, now()), zuletzt = now() where token = t returning * into p; end if;
+  if p.id is null then return null; end if;
+  return public.haus_sicht(p);
+end $$;
+
+create or replace function public.haus_speichern(t text, daten jsonb) returns boolean language plpgsql security definer set search_path = '' as $$
+declare p public.haus_projekte;
+begin
+  if pg_column_size(daten) > 300000 then raise exception 'Zu viele Daten'; end if;
+  select * into p from public.haus_projekte where token = t for update;
+  if p.id is null then raise exception 'Link ungültig'; end if;
+  if jsonb_typeof(daten -> 's') = 'object' then p.s := daten -> 's'; end if;
+  if jsonb_typeof(daten -> 'nr') = 'number' then p.nr := least(99, greatest(0, (daten ->> 'nr')::numeric))::int; end if;
+  if p.fraus is not null and jsonb_typeof(daten -> 'antworten') = 'object' then
+    select coalesce(jsonb_agg(case when coalesce(f ->> 'von', '') <> 'Berater' and daten -> 'antworten' ? (f ->> 'i')
+      then f || jsonb_build_object('a', left(daten -> 'antworten' ->> (f ->> 'i'), 600), 'von', case when daten -> 'antworten' ->> (f ->> 'i') = '' then '' else 'Kunde' end) else f end order by o), '[]'::jsonb)
+      into p.fragen from jsonb_array_elements(p.fragen) with ordinality x(f, o);
+  end if;
+  if p.plan ? 'raus' and jsonb_typeof(daten -> 'plan_d') = 'string' then
+    p.plan := p.plan || jsonb_build_object('d', daten ->> 'plan_d', 'm', coalesce(daten -> 'plan_m', '{}'::jsonb));
+  end if;
+  if jsonb_typeof(daten -> 'arten') = 'object' then
+    select coalesce(jsonb_agg(case when daten -> 'arten' ? (f ->> 'id') then f || jsonb_build_object('art', left(daten -> 'arten' ->> (f ->> 'id'), 20)) else f end order by o), '[]'::jsonb)
+      into p.dateien from jsonb_array_elements(p.dateien) with ordinality x(f, o);
+  end if;
+  update public.haus_projekte set s = p.s, nr = p.nr, fragen = p.fragen, plan = p.plan, dateien = p.dateien, zuletzt = now() where id = p.id;
+  return true;
+end $$;
+
+create or replace function public.haus_datei(t text, datei text, name text, weg boolean default false) returns boolean language plpgsql security definer set search_path = '' as $$
+declare p public.haus_projekte;
+begin
+  select * into p from public.haus_projekte where token = t for update;
+  if p.id is null or split_part(datei, '/', 1) <> p.id::text then raise exception 'Link ungültig'; end if;
+  if weg then
+    update public.haus_projekte set zuletzt = now(), muell = muell || to_jsonb(datei),
+      dateien = coalesce((select jsonb_agg(f order by o) from jsonb_array_elements(dateien) with ordinality x(f, o) where f ->> 'id' <> datei), '[]'::jsonb)
+      where id = p.id and exists (select 1 from jsonb_array_elements(dateien) f where f ->> 'id' = datei);
+  elsif jsonb_array_length(p.dateien) < 120 then
+    update public.haus_projekte set zuletzt = now(), dateien = dateien || jsonb_build_object('id', left(datei, 120), 'name', left(name, 120), 'art', '', 'von', 'Kunde') where id = p.id;
+  else raise exception 'Zu viele Dateien'; end if;
+  return true;
+end $$;
+
+create or replace function public.haus_fertig(t text, was text) returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if was = 'plan' then update public.haus_projekte set zuletzt = now(), plan = plan || jsonb_build_object('zurueck', (extract(epoch from now()) * 1000)::bigint) where token = t and plan ? 'raus';
+  else update public.haus_projekte set zuletzt = now(), abgeschickt = now() where token = t; end if;
+  return found;
+end $$;
+
+-- Ablage für Pläne und Fotos: nicht öffentlich
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('haus', 'haus', false, 33554432, array['image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif','application/pdf'])
+  on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+create or replace function public.haus_upload_ok(n text) returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.haus_projekte p where p.id::text = split_part(n, '/', 1))
+    and (select count(*) from storage.objects o where o.bucket_id = 'haus' and o.name like split_part(n, '/', 1) || '/%') < 150 $$;
+drop policy if exists haus_hochladen on storage.objects;
+create policy haus_hochladen on storage.objects for insert to anon, authenticated with check (bucket_id = 'haus' and public.haus_upload_ok(name));
+drop policy if exists haus_berater_dateien on storage.objects;
+create policy haus_berater_dateien on storage.objects for all to authenticated
+  using (bucket_id = 'haus' and (select public.haus_ist_berater())) with check (bucket_id = 'haus' and (select public.haus_ist_berater()));
+
+revoke all on function public.haus_sicht(public.haus_projekte), public.haus_oeffnen(text), public.haus_speichern(text, jsonb), public.haus_datei(text, text, text, boolean), public.haus_fertig(text, text), public.haus_ist_berater(), public.haus_upload_ok(text) from public, anon, authenticated;
+grant execute on function public.haus_oeffnen(text), public.haus_speichern(text, jsonb), public.haus_datei(text, text, text, boolean), public.haus_fertig(text, text), public.haus_ist_berater(), public.haus_upload_ok(text) to anon, authenticated;
