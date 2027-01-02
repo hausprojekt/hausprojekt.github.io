@@ -29,7 +29,7 @@ function beraterDb() {
     if (!hoeren || offen) return; const n = ++lauf, rows = ja(await SB.from('haus_projekte').select('*')); if (offen || n !== lauf) return;
     SRV.clear(); for (const r of rows) SRV.set(r.id, r);
     for (const r of rows) if (r.muell.length) { SB.storage.from('haus').remove(r.muell).then(({ error }) => { if (!error) return SB.from('haus_projekte').update({ muell: [] }).eq('id', r.id).then(() => {}); }); }
-    hoeren({ docs: rows.map(r => ({ id: r.id, data: () => ({ ...Object.fromEntries(SPALTEN.map(k => [k, r[k]])), plan: r.plan || undefined, token: r.token, mit_link: r.mit_link, link: '', neu: ms(r.erstellt), geoeffnet: ms(r.geoeffnet), zuletzt: ms(r.zuletzt), abgeschickt: ms(r.abgeschickt), geraete: r.geraete || {}, modell_log: r.modell_log || {}, auftrag: r.auftrag || {} }) })) });
+    hoeren({ docs: rows.map(r => ({ id: r.id, data: () => ({ ...Object.fromEntries(SPALTEN.map(k => [k, r[k]])), plan: r.plan || undefined, token: r.token, mit_link: r.mit_link, link: '', neu: ms(r.erstellt), geoeffnet: ms(r.geoeffnet), zuletzt: ms(r.zuletzt), abgeschickt: ms(r.abgeschickt), geraete: r.geraete || {}, modell_log: r.modell_log || {}, kunde: r.kunde, titel: r.titel || '', vom_kunden: !!r.vom_kunden, weg: ms(r.weg), auftrag: r.auftrag || {} }) })) });
   };
   // Stand, wie ihn die Übersicht zuletzt bekommen hat. Nur eigene Änderungen daran werden geschrieben.
   const basis = (id, d) => BASIS.set(id, Object.fromEntries(SPALTEN.map(k => [k, ordne(d[k] === undefined ? null : d[k])])));
@@ -39,7 +39,7 @@ function beraterDb() {
     doc: pfad => { const id = pfad.split('/')[1]; return {
       async set(d) { offen++; try {
         const neu = Object.fromEntries(SPALTEN.map(k => [k, d[k] === undefined ? null : d[k]])), alt = SRV.get(id);
-        if (!alt) { const r = ja(await SB.from('haus_projekte').insert({ id, token: d.token, mit_link: !!d.mit_link, ...neu }).select().single()); SRV.set(id, r); basis(id, neu); return; }
+        if (!alt) { const r = ja(await SB.from('haus_projekte').insert({ id, token: d.token, mit_link: !!d.mit_link, ...(d.kunde ? { kunde: d.kunde, titel: d.titel || '' } : {}), ...neu }).select().single()); SRV.set(id, r); basis(id, neu); return; }
         const b = BASIS.get(id) || {}, u = {}; for (const k of SPALTEN) if (ordne(neu[k]) !== (b[k] === undefined ? ordne(alt[k]) : b[k])) u[k] = neu[k]; if (!Object.keys(u).length) return;
         const r = ja(await SB.from('haus_projekte').update(u).eq('id', id).select().maybeSingle()); if (!r) throw Error('Das Projekt gibt es nicht mehr.'); SRV.set(id, r); for (const k in u) b[k] = ordne(u[k]); BASIS.set(id, b);
       } finally { offen--; } },
